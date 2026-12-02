@@ -28,8 +28,13 @@ def create_manifest(filename:str, size:int, chunk_cid:list[str]) -> bytes:
 
 def assemle(manifest:dict, get_block) -> bytes:
     chunks = []
-    for cid in manifest['chunks']:
+    for cid in manifest['chunk_cid']:
         block = get_block(cid)
+
+        if calculate_cid(block) != cid:
+            raise ValueError("Файл повреждён")
+
+
         chunks.append(block)
 
     return b''.join(chunks)

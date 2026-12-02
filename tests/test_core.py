@@ -28,8 +28,7 @@ def test_build_manifest():
 
     assert b'"filename": "test.txt"' in manifest
     assert b'"size": 5' in manifest
-    assert b'"chunks": ["abc", "def"]' in manifest
-
+    assert b'"chunk_cid": ["abc", "def"]' in manifest
 
 def test_assemble():
     block1 = b"Hello "
@@ -44,7 +43,7 @@ def test_assemble():
     }
 
     manifest = {
-        "chunks": [cid1, cid2]
+        "chunk_cid": [cid1, cid2]
     }
 
     result = assemle(manifest, blocks.get)
@@ -56,7 +55,7 @@ def test_assemble_corrupted_block():
     cid = calculate_cid(original)
 
     manifest = {
-        "chunks": [cid]
+        "chunk_cid": [cid]
     }
 
     def get_block(cid):
