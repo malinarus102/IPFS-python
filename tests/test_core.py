@@ -1,0 +1,69 @@
+from app.core import (
+    split_chunks,
+    calculate_cid,
+    create_manifest,
+    assemle
+)
+
+
+def test_split_chunks():
+    data = b"abcdefgh"
+
+    chunks = split_chunks(data, 3)
+
+    assert chunks == [b"abc", b"def", b"gh"]
+
+
+def test_compute_cid():
+    data = b"hello"
+
+    cid = calculate_cid(data)
+
+    assert cid == calculate_cid(b"hello")
+    assert cid != calculate_cid(b"world")
+
+
+def test_build_manifest():
+    manifest = create_manifest("test.txt", 5, ["abc", "def"])
+
+    assert b'"filename": "test.txt"' in manifest
+    assert b'"size": 5' in manifest
+    assert b'"chunks": ["abc", "def"]' in manifest
+
+
+def test_assemble():
+    block1 = b"Hello "
+    block2 = b"World!"
+
+    cid1 = calculate_cid(block1)
+    cid2 = calculate_cid(block2)
+
+    blocks = {
+        cid1: block1,
+        cid2: block2
+    }
+
+    manifest = {
+        "chunks": [cid1, cid2]
+    }
+
+    result = assemle(manifest, blocks.get)
+
+    assert result == b"Hello World!"
+
+def test_assemble_corrupted_block():
+    original = b"Hello"
+    cid = calculate_cid(original)
+
+    manifest = {
+        "chunks": [cid]
+    }
+
+    def get_block(cid):
+        return b"Wrong data"
+
+    try:
+        assemle(manifest, get_block)
+        assert False, "Ожидалась ошибка"
+    except ValueError:
+        pass
