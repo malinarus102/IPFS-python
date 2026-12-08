@@ -1,6 +1,9 @@
 import json
 from pathlib import Path
 from app import core, storage
+import httpx
+import os
+PEER_URL = os.getenv("PEER_URL")
 
 def upload_file(file_path):
     file = Path(file_path)
@@ -10,8 +13,7 @@ def upload_file(file_path):
     for chunk in chunks:
         cid = core.calculate_cid(chunk)
         storage.save("blocks", cid, chunk)
-
-    chunk_hranilishe.append(cid)
+        chunk_hranilishe.append(cid)
     manifest = core.create_manifest(
         file.name,
         len(data),
@@ -30,3 +32,41 @@ def download_file(manifest_cid, output_path):
     data = core.assemble(manifest, lambda cid: storage.load("blocks", cid))
     Path(output_path).write_bytes(data)
     return output_path
+
+def get_manifest(cid):
+    manifest = storage.load("manifests", cid)
+    if manifest is not None:
+        return manifest
+    if PEER_URL is None:
+        raise FileNotFoundError("Манифест не найден")
+    response = httpx.get(f"{PEER_URL}/manifests/{cid}")
+    if response.status_code == 404:
+        raise FileNotFoundError("Манифест не найден")
+
+    response.raise_for_status()
+    manifest = response.content
+
+    if core.calculate_cid(manifest) != cid:
+        raise ValueError("Манифест повреждён")
+    storage.save("manifests", cid, manifest)
+
+    return manifest
+
+def get_block(cid):
+    block = storage.load("blocks", cid)
+    if block is not None:
+        return block
+    if PEER_URL is None:
+        raise FileNotFoundError("Блок не найден")
+    response = httpx.get(f"{PEER_URL}/blocks/{cid}")
+
+    if response.status_code == 404:
+        raise FileNotFoundError("Блок не найден")
+    response.raise_for_status()
+    block = response.content
+
+    if core.calculate_cid(block) != cid:
+        raise ValueError("Блок повреждён")
+    storage.save("blocks", cid, block)
+
+    return block
