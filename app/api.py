@@ -45,10 +45,9 @@ def download(cid: str):
 
 @app.get("/blocks/{cid}")
 def get_block(cid: str):
-    data = storage.load(cid, "blocks")
+    data = storage.load("blocks", cid)
     if data is None:
         raise HTTPException(status_code=404, detail="Не найдено")
-
     return Response(
         content=data,
         media_type="application/octet-stream"
@@ -56,11 +55,10 @@ def get_block(cid: str):
 
 @app.get("/manifests/{cid}")
 def get_manifest(cid: str):
-    data = storage.load(cid,"manifests")
+    data = storage.load("manifests", cid)
 
     if data is None:
         raise HTTPException(status_code=404, detail="Манифест не найден")
-
     return Response(
         content=data,
         media_type="application/octet-stream"
