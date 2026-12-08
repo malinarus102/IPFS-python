@@ -3,27 +3,31 @@ from pathlib import Path
 import tempfile
 
 from app.service import upload_file, download_file
-app = FastAPI
+app = FastAPI()
 
-@app.get("/upload")
-def upload(file: UploadFile):
-    data = file.read()
 
-    temp = tempfile.NamedTemporaryFile()
-    temp.write(await file.read())
-    temp_path = Path(temp.name)
-
+@app.post("/upload")
+async def upload(file: UploadFile = File(...)):
+    data = await file.read()
+    with tempfile.NamedTemporaryFile(delete=False) as temp:
+        temp.write(data)
+        temp_path = Path(temp.name)
     cid = upload_file(temp_path)
-    return cid
+    temp_path.unlink()
 
-@app.get("/download")
-def download(cid: int):
+    return {"cid": cid}
+
+@app.get("/download/{cid}")
+def download(cid: str):
     try:
-        path = "temp_file"
+        path = Path("temp_file")
         download_file(cid, path)
-        data = open(path).read()
+        data = path.read_bytes()
+        path.unlink()
+
         return data
-    except Exception:
-        return {"error": "что-то не так"}
+
     except FileNotFoundError:
-        return {"error": "нет файла"}
+        raise HTTPException(status_code=404, detail="Нет файла")
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
