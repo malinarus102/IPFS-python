@@ -27,6 +27,6 @@ def download_file(manifest_cid, output_path):
     if manifest is None:
         raise FileNotFoundError("Манифеста не существуеь")
     manifest = json.loads(manifest)
-    data = core.assemble(manifest,lambda cid: storage.save("blocks", cid, manifest))
-    Path(output_path).write_text(data)
+    data = core.assemble(manifest, lambda cid: storage.load("blocks", cid))
+    Path(output_path).write_bytes(data)
     return output_path
