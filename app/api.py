@@ -3,6 +3,8 @@ from pathlib import Path
 import tempfile
 from fastapi.responses import Response
 from app.service import upload_file, download_file
+from app import storage
+
 app = FastAPI()
 
 @app.get("/")
@@ -40,3 +42,26 @@ def download(cid: str):
         raise HTTPException(status_code=404, detail="Нет файла")
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+@app.get("/blocks/{cid}")
+def get_block(cid: str):
+    data = storage.load(cid, "blocks")
+    if data is None:
+        raise HTTPException(status_code=404, detail="Не найдено")
+
+    return Response(
+        content=data,
+        media_type="application/octet-stream"
+    )
+
+@app.get("/manifests/{cid}")
+def get_manifest(cid: str):
+    data = storage.load(cid,"manifests")
+
+    if data is None:
+        raise HTTPException(status_code=404, detail="Манифест не найден")
+
+    return Response(
+        content=data,
+        media_type="application/octet-stream"
+    )
