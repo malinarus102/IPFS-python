@@ -2,7 +2,7 @@ from app.core import (
     split_chunks,
     calculate_cid,
     create_manifest,
-    assemle
+    assemble
 )
 
 
@@ -46,7 +46,7 @@ def test_assemble():
         "chunk_cid": [cid1, cid2]
     }
 
-    result = assemle(manifest, blocks.get)
+    result = assemble(manifest, blocks.get)
 
     assert result == b"Hello World!"
 
@@ -62,7 +62,7 @@ def test_assemble_corrupted_block():
         return b"Wrong data"
 
     try:
-        assemle(manifest, get_block)
+        assemble(manifest, get_block)
         assert False, "Ожидалась ошибка"
     except ValueError:
         pass

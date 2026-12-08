@@ -26,7 +26,7 @@ def create_manifest(filename:str, size:int, chunk_cid:list[str]) -> bytes:
 
     return json.dumps(manifest, sort_keys=True).encode()
 
-def assemle(manifest:dict, get_block) -> bytes:
+def assemble(manifest:dict, get_block) -> bytes:
     chunks = []
     for cid in manifest['chunk_cid']:
         block = get_block(cid)

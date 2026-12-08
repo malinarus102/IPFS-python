@@ -1,7 +1,7 @@
 from pathlib import Path
 from app import core, storage
 
-def upload_filr(file_path):
+def upload_file(file_path):
     file = Path(file_path)
     data = file.read_bytes()
     chunks = core.split_chunks(data)
@@ -20,3 +20,6 @@ def upload_filr(file_path):
     storage.save("manifests", manifest_cid, manifest)
 
     return manifest_cid
+
+def download_file(manifest_cid, output_path):
+    manifest = storage.load("manifests", manifest_cid)
