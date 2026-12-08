@@ -2,7 +2,7 @@ from pathlib import Path
 from app import core, storage
 
 def upload_filr(file_path):
-    file = Path(file_paht)
+    file = Path(file_path)
     data = file.read_bytes()
     chunks = core.split_chunks(data)
     chunk_hranilishe = []
