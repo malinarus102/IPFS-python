@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 from app import core, storage
 
@@ -23,3 +24,9 @@ def upload_file(file_path):
 
 def download_file(manifest_cid, output_path):
     manifest = storage.load("manifests", manifest_cid)
+    if manifest is None:
+        raise FileNotFoundError("Манифеста не существуеь")
+    manifest = json.loads(manifest)
+    data = core.assemble(manifest,lambda cid: storage.save("blocks", cid, manifest))
+    Path(output_path).write_text(data)
+    return output_path
