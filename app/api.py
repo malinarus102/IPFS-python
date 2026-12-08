@@ -5,6 +5,9 @@ import tempfile
 from app.service import upload_file, download_file
 app = FastAPI()
 
+@app.get("/")
+def home():
+    return {"message": "Mini IPFS is running!"}
 
 @app.post("/upload")
 async def upload(file: UploadFile = File(...)):
