@@ -1,7 +1,7 @@
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from pathlib import Path
 import tempfile
-
+from fastapi.responses import Response
 from app.service import upload_file, download_file
 app = FastAPI()
 
@@ -28,7 +28,13 @@ def download(cid: str):
         data = path.read_bytes()
         path.unlink()
 
-        return data
+        return Response(
+            content=data,
+            media_type="application/octet-stream",
+            headers={
+                "Content-Disposition": 'attachment; filename="downloaded_file"'
+            }
+        )
 
     except FileNotFoundError:
         raise HTTPException(status_code=404, detail="Нет файла")
