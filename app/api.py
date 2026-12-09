@@ -1,9 +1,10 @@
-from fastapi import FastAPI, UploadFile, File, HTTPException
+from fastapi import FastAPI, UploadFile, File, HTTPException, Request
 from pathlib import Path
 import tempfile
 from fastapi.responses import Response
 from app.service import upload_file, download_file
 from app import storage
+from app.core import calculate_cid
 
 app = FastAPI()
 
@@ -63,3 +64,12 @@ def get_manifest(cid: str):
         content=data,
         media_type="application/octet-stream"
     )
+
+@app.post("/blocks/{cid}")
+async def receive_block(cid: str, request: Request):
+    data = await request.body()
+    if calculate_cid(data) != cid:
+        raise HTTPException(status_code=400, detail="Неверный CID")
+    storage.save("blocks", cid, data)
+    return {"message": "Block saved", "cid": cid}
+
