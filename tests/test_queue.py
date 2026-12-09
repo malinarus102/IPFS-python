@@ -21,7 +21,7 @@ def test_add_to_queue(tmp_path, monkeypatch):
         "cid": "abc123"
     }
 
-def test_save_and_load_queue(tmp_path, monkeypatch):
+def test_save_load(tmp_path, monkeypatch):
     queue_file = tmp_path / "queue.json"
     monkeypatch.setattr(service, "QUEUE_FILE", queue_file)
 
@@ -32,3 +32,31 @@ def test_save_and_load_queue(tmp_path, monkeypatch):
     service.save_queue(queue)
     loaded_queue = service.load_queue()
     assert loaded_queue == queue
+
+def test_retry_replication(tmp_path, monkeypatch):
+    queue_file = tmp_path / "queue.json"
+    data_dir = tmp_path / "data"
+
+    monkeypatch.setattr(service, "QUEUE_FILE", queue_file)
+    monkeypatch.setattr(service.storage, "DATA", data_dir)
+    monkeypatch.setattr(service, "REPLICA_URL", "http://node2")
+
+    block = b"Hello IPFS"
+    cid = service.core.calculate_cid(block)
+
+    service.storage.save("blocks", cid, block)
+    service.save_queue([
+        {"kind": "blocks", "cid": cid}
+    ])
+
+    class FakeResponse:
+        def raise_for_status(self):
+            pass
+    def fake_post(url, content):
+        assert url == f"http://node2/blocks/{cid}"
+        assert content == block
+        return FakeResponse()
+
+    monkeypatch.setattr(service.httpx, "post", fake_post)
+    service.retry_replication()
+    assert service.load_queue() == []
