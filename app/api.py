@@ -77,8 +77,6 @@ async def receive_block(cid: str, request: Request):
 async def receive_manifest(cid: str, request: Request):
     data = await request.body()
     calculated_cid = calculate_cid(data)
-    print("CID из запроса:", cid)
-    print("CID рассчитанный:", calculated_cid)
 
     if calculated_cid != cid:
         raise HTTPException(

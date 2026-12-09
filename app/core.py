@@ -26,15 +26,15 @@ def create_manifest(filename:str, size:int, chunk_cid:list[str]) -> bytes:
 
     return json.dumps(manifest, sort_keys=True).encode()
 
-def assemble(manifest:dict, get_block) -> bytes:
+def assemble(manifest: dict, get_block) -> bytes:
     chunks = []
     for cid in manifest['chunk_cid']:
         block = get_block(cid)
-
         if calculate_cid(block) != cid:
-            raise ValueError("Файл повреждён")
-
-
+            raise ValueError("Файл повреждён cid неверный")
         chunks.append(block)
+    data = b''.join(chunks)
+    if len(data) != manifest['size']:
+        raise ValueError("Файл повреждён неверный размер")
 
-    return b''.join(chunks)
+    return data

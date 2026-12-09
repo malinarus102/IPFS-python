@@ -1,3 +1,5 @@
+import pytest
+from app import core
 from app.core import (
     split_chunks,
     calculate_cid,
@@ -43,7 +45,8 @@ def test_assemble():
     }
 
     manifest = {
-        "chunk_cid": [cid1, cid2]
+        "chunk_cid": [cid1, cid2],
+        "size": len(block1) + len(block2)
     }
 
     result = assemble(manifest, blocks.get)
@@ -66,3 +69,13 @@ def test_assemble_corrupted_block():
         assert False, "Ожидалась ошибка"
     except ValueError:
         pass
+
+def test_assemble_wrong_file_size():
+    manifest = {
+        "filename": "test.txt",
+        "size": 100,
+        "chunk_cid": []
+    }
+
+    with pytest.raises(ValueError, match="неверный размер"):
+        core.assemble(manifest, lambda cid: None)
