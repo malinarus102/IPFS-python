@@ -1,12 +1,31 @@
 from fastapi import FastAPI, UploadFile, File, HTTPException, Request
 from pathlib import Path
 import tempfile
+import asyncio
 from fastapi.responses import Response
 from app.service import upload_file, download_file, retry_replication
 from app import storage, service
 from app.core import calculate_cid
+from contextlib import asynccontextmanager
 
-app = FastAPI()
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    task = asyncio.create_task(replication_worker())
+    yield
+    task.cancel()
+    try:
+        await task
+    except asyncio.CancelledError:
+        pass
+
+app = FastAPI(lifespan=lifespan)
+
+replication_task = None
+async def replication_worker():
+    while True:
+        if service.REPLICA_URL:
+            await asyncio.to_thread(retry_replication)
+        await asyncio.sleep(30)
 
 @app.get("/")
 def home():
