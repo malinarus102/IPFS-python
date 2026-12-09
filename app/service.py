@@ -3,8 +3,29 @@ from pathlib import Path
 from app import core, storage
 import httpx
 import os
+
 PEER_URL = os.getenv("PEER_URL")
 REPLICA_URL = os.getenv("REPLICA_URL")
+QUEUE_FILE = Path("replication_queue.json")
+
+def load_queue():
+    if not QUEUE_FILE.exists():
+        return []
+    with open(QUEUE_FILE, "r", encoding="utf-8") as file:
+        return json.load(file)
+
+def save_queue(queue):
+    with open(QUEUE_FILE, "w", encoding="utf-8") as file:
+        json.dump(queue, file, ensure_ascii=False, indent=4)
+
+def add_to_queue(kind, cid):
+    queue = load_queue()
+    queue.append({
+        "kind": kind,
+        "cid": cid
+    })
+
+    save_queue(queue)
 
 def upload_file(file_path):
     file = Path(file_path)
