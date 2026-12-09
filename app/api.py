@@ -73,3 +73,14 @@ async def receive_block(cid: str, request: Request):
     storage.save("blocks", cid, data)
     return {"message": "Block saved", "cid": cid}
 
+@app.post("/manifests/{cid}")
+async def receive_manifest(cid: str, request: Request):
+    data = await request.body()
+    from app.core import calculate_cid
+    if calculate_cid(data) != cid:
+        raise HTTPException(
+            status_code=400,
+            detail="Неверный CID манифеста"
+        )
+    storage.save("manifests", cid, data)
+    return {"message": "Manifest saved", "cid": cid}
