@@ -104,6 +104,7 @@ def replicate_block(cid, block):
         response.raise_for_status()
     except httpx.HTTPError as e:
         print(f"Не удалось отправить блок {cid}: {e}")
+        add_to_queue("blocks", cid)
 
 def replicate_manifest(cid, manifest):
     if REPLICA_URL is None:
@@ -116,3 +117,4 @@ def replicate_manifest(cid, manifest):
         response.raise_for_status()
     except httpx.HTTPError as e:
         print(f"Не удалось отправить манифест {cid}: {e}")
+        add_to_queue("manifests", cid)
