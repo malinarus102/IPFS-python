@@ -20,6 +20,9 @@ def save_queue(queue):
 
 def add_to_queue(kind, cid):
     queue = load_queue()
+    for task in queue:
+        if task["kind"] == kind and task["cid"] == cid:
+            return
     queue.append({
         "kind": kind,
         "cid": cid
