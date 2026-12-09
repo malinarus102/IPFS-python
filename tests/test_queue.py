@@ -20,3 +20,15 @@ def test_add_to_queue(tmp_path, monkeypatch):
         "kind": "manifests",
         "cid": "abc123"
     }
+
+def test_save_and_load_queue(tmp_path, monkeypatch):
+    queue_file = tmp_path / "queue.json"
+    monkeypatch.setattr(service, "QUEUE_FILE", queue_file)
+
+    queue = [
+        {"kind": "blocks", "cid": "abc123"},
+        {"kind": "manifests", "cid": "def456"}
+    ]
+    service.save_queue(queue)
+    loaded_queue = service.load_queue()
+    assert loaded_queue == queue
