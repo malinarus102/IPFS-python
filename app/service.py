@@ -118,3 +118,25 @@ def replicate_manifest(cid, manifest):
     except httpx.HTTPError as e:
         print(f"Не удалось отправить манифест {cid}: {e}")
         add_to_queue("manifests", cid)
+
+def retry_replication():
+    queue = load_queue()
+    remaining = []
+
+    for task in queue:
+        kind = task["kind"]
+        cid = task["cid"]
+        data = storage.load(kind, cid)
+        if data is None:
+            continue
+        try:
+            response = httpx.post(
+                f"{REPLICA_URL}/{kind}/{cid}",
+                content=data
+            )
+            response.raise_for_status()
+            print(f"Успешно отправлено: {kind}/{cid}")
+        except httpx.HTTPError as e:
+            print(f"Повторная отправка не удалась: {cid}: {e}")
+            remaining.append(task)
+    save_queue(remaining)

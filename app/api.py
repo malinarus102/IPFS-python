@@ -2,8 +2,8 @@ from fastapi import FastAPI, UploadFile, File, HTTPException, Request
 from pathlib import Path
 import tempfile
 from fastapi.responses import Response
-from app.service import upload_file, download_file
-from app import storage
+from app.service import upload_file, download_file, retry_replication
+from app import storage, service
 from app.core import calculate_cid
 
 app = FastAPI()
@@ -85,3 +85,13 @@ async def receive_manifest(cid: str, request: Request):
         )
     storage.save("manifests", cid, data)
     return {"message": "Manifest saved", "cid": cid}
+
+@app.post("/retry-replication")
+def retry():
+    if not service.REPLICA_URL:
+        raise HTTPException(
+            status_code=400,
+            detail="Адрес второй ноды не настроен"
+        )
+    retry_replication()
+    return {"message": "Повторная репликация завершена"}
