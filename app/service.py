@@ -4,6 +4,7 @@ from app import core, storage
 import httpx
 import os
 PEER_URL = os.getenv("PEER_URL")
+print("PEER_URL =", PEER_URL)
 
 def upload_file(file_path):
     file = Path(file_path)
@@ -25,11 +26,9 @@ def upload_file(file_path):
     return manifest_cid
 
 def download_file(manifest_cid, output_path):
-    manifest = storage.load("manifests", manifest_cid)
-    if manifest is None:
-        raise FileNotFoundError("Манифеста не существуеь")
+    manifest = get_manifest(manifest_cid)
     manifest = json.loads(manifest)
-    data = core.assemble(manifest, lambda cid: storage.load("blocks", cid))
+    data = core.assemble(manifest, get_block)
     Path(output_path).write_bytes(data)
     return output_path
 
