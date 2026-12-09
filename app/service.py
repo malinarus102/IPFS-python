@@ -4,7 +4,7 @@ from app import core, storage
 import httpx
 import os
 PEER_URL = os.getenv("PEER_URL")
-print("PEER_URL =", PEER_URL)
+REPLICA_URL = os.getenv("REPLICA_URL")
 
 def upload_file(file_path):
     file = Path(file_path)
@@ -69,3 +69,12 @@ def get_block(cid):
     storage.save("blocks", cid, block)
 
     return block
+
+def replicate_block(cid, block):
+    if REPLICA_URL is None:
+        return
+    response = httpx.post(
+        f"{REPLICA_URL}/blocks/{cid}",
+        content=block
+    )
+    response.raise_for_status()
