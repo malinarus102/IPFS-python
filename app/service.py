@@ -14,6 +14,7 @@ def upload_file(file_path):
     for chunk in chunks:
         cid = core.calculate_cid(chunk)
         storage.save("blocks", cid, chunk)
+        replicate_block(cid, chunk)
         chunk_hranilishe.append(cid)
     manifest = core.create_manifest(
         file.name,
@@ -22,6 +23,7 @@ def upload_file(file_path):
     )
     manifest_cid = core.calculate_cid(manifest)
     storage.save("manifests", manifest_cid, manifest)
+    replicate_manifest(manifest_cid, manifest)
 
     return manifest_cid
 
@@ -76,5 +78,14 @@ def replicate_block(cid, block):
     response = httpx.post(
         f"{REPLICA_URL}/blocks/{cid}",
         content=block
+    )
+    response.raise_for_status()
+
+def replicate_manifest(cid, manifest):
+    if REPLICA_URL is None:
+        return
+    response = httpx.post(
+        f"{REPLICA_URL}/manifests/{cid}",
+        content=manifest
     )
     response.raise_for_status()
