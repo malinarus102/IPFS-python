@@ -75,17 +75,23 @@ def get_block(cid):
 def replicate_block(cid, block):
     if REPLICA_URL is None:
         return
-    response = httpx.post(
-        f"{REPLICA_URL}/blocks/{cid}",
-        content=block
-    )
-    response.raise_for_status()
+    try:
+        response = httpx.post(
+            f"{REPLICA_URL}/blocks/{cid}",
+            content=block
+        )
+        response.raise_for_status()
+    except httpx.HTTPError as e:
+        print(f"Не удалось отправить блок {cid}: {e}")
 
 def replicate_manifest(cid, manifest):
     if REPLICA_URL is None:
         return
-    response = httpx.post(
-        f"{REPLICA_URL}/manifests/{cid}",
-        content=manifest
-    )
-    response.raise_for_status()
+    try:
+        response = httpx.post(
+            f"{REPLICA_URL}/manifests/{cid}",
+            content=manifest
+        )
+        response.raise_for_status()
+    except httpx.HTTPError as e:
+        print(f"Не удалось отправить манифест {cid}: {e}")
