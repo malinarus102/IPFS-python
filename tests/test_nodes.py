@@ -19,7 +19,7 @@ def test1(tmp_path, monkeypatch):
     cid = upload_response.json()["cid"]
 
     monkeypatch.setattr(storage, "DATA", node2_data)
-    monkeypatch.setattr(service, "PEER_URL", "http://node1")
+    monkeypatch.setattr(service, "IPFS_PEER", "http://node1")
 
     def request_node1(url, *args, **kwargs):
         old_data = storage.DATA
@@ -44,7 +44,7 @@ def test1(tmp_path, monkeypatch):
     for block_cid in manifest["chunk_cid"]:
         assert (node2_data / "blocks" / block_cid).exists()
 
-    monkeypatch.setattr(service, "PEER_URL", None)
+    monkeypatch.setattr(service, "IPFS_PEER", None)
     offline_response = node2.get(f"/files/{cid}")
 
     assert offline_response.status_code == 200

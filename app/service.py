@@ -4,7 +4,7 @@ from app import core, storage
 import httpx
 import os
 
-PEER_URL = os.getenv("PEER_URL")
+IPFS_PEER = os.getenv("IPFS_PEER")
 REPLICA_URL = os.getenv("REPLICA_URL")
 QUEUE_FILE = Path("replication_queue.json")
 
@@ -61,9 +61,9 @@ def download_file(manifest_cid, output_path):
 def get_manifest(cid):
     manifest = storage.load("manifests", cid)
     if manifest is None:
-        if PEER_URL is None:
+        if IPFS_PEER is None:
             raise FileNotFoundError("Манифест не найден")
-        response = httpx.get(f"{PEER_URL}/manifests/{cid}")
+        response = httpx.get(f"{IPFS_PEER}/manifests/{cid}")
         if response.status_code == 404:
             raise FileNotFoundError("Манифест не найден")
 
@@ -80,9 +80,9 @@ def get_block(cid):
     block = storage.load("blocks", cid)
     if block is not None:
         return block
-    if PEER_URL is None:
+    if IPFS_PEER is None:
         raise FileNotFoundError("Блок не найден")
-    response = httpx.get(f"{PEER_URL}/blocks/{cid}")
+    response = httpx.get(f"{IPFS_PEER}/blocks/{cid}")
 
     if response.status_code == 404:
         raise FileNotFoundError("Блок не найден")

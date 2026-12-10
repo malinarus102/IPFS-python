@@ -83,3 +83,16 @@ def test_retry_replication_fail(tmp_path, monkeypatch):
     monkeypatch.setattr(service.httpx, "post", fake_post)
     service.retry_replication()
     assert service.load_queue() == [task]
+
+def test_queue_restart(tmp_path, monkeypatch):
+    queue_file = tmp_path / "queue.json"
+    monkeypatch.setattr(service, "QUEUE_FILE", queue_file)
+
+    tasks = [
+        {"kind": "blocks", "cid": "abc123"},
+        {"kind": "manifests", "cid": "def456"}
+    ]
+    service.save_queue(tasks)
+    loaded_queue = service.load_queue()
+
+    assert loaded_queue == tasks
