@@ -12,6 +12,11 @@ else:
     success, frame = camera.read()
     if success:
         print("Кадр успешно получен!")
+
+        cv2.imshow("My Camera", frame)
+        cv2.waitKey(0)
+        cv2.destroyAllWindows()
+
         cv2.imwrite("photo.jpg", frame)
         print("Фотография сохранена!")
     else:
