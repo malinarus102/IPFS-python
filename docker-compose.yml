@@ -1,0 +1,35 @@
+services:
+  ipfs-node-1:
+    build: .
+    container_name: ipfs-node-1
+    ports:
+      - "8000:8000"
+    environment:
+      DATA_DIR: /data
+      REPLICA_URL: http://ipfs-node-2:8000
+    volumes:
+      - node1_data:/data
+
+  ipfs-node-2:
+    build: .
+    container_name: ipfs-node-2
+    ports:
+      - "8001:8000"
+    environment:
+      DATA_DIR: /data
+      IPFS_PEER: http://ipfs-node-1:8000
+    volumes:
+      - node2_data:/data
+
+  uploader:
+    build: .
+    container_name: uploader
+    environment:
+      IPFS_URL: http://ipfs-node-1:8000
+    depends_on:
+      - ipfs-node-1
+    command: ["python", "uploader.py"]
+
+volumes:
+  node1_data:
+  node2_data:
