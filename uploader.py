@@ -1,6 +1,7 @@
 import cv2
 import time
-
+import httpx
+IPFS_URL = "http://127.0.0.1:8000"
 camera = cv2.VideoCapture(0)
 
 if not camera.isOpened():
