@@ -60,3 +60,26 @@ def test_retry_replication(tmp_path, monkeypatch):
     monkeypatch.setattr(service.httpx, "post", fake_post)
     service.retry_replication()
     assert service.load_queue() == []
+
+def test_retry_replication_fail(tmp_path, monkeypatch):
+    queue_file = tmp_path / "queue.json"
+    data_dir = tmp_path / "data"
+
+    monkeypatch.setattr(service, "QUEUE_FILE", queue_file)
+    monkeypatch.setattr(service.storage, "DATA", data_dir)
+    monkeypatch.setattr(service, "REPLICA_URL", "http://node2")
+
+    block = b"Hello IPFS"
+    cid = service.core.calculate_cid(block)
+
+    service.storage.save("blocks", cid, block)
+
+    task = {"kind": "blocks", "cid": cid}
+    service.save_queue([task])
+
+    def fake_post(url, content):
+        raise service.httpx.ConnectError("Node is unavailable")
+
+    monkeypatch.setattr(service.httpx, "post", fake_post)
+    service.retry_replication()
+    assert service.load_queue() == [task]
