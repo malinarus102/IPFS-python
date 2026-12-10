@@ -15,7 +15,7 @@ else:
         print("Кадр успешно получен!")
 
         cv2.imshow("My Camera", frame)
-        cv2.waitKey(0)
+        cv2.waitKey(5000)
         cv2.destroyAllWindows()
 
         cv2.imwrite("photo.jpg", frame)
@@ -23,3 +23,17 @@ else:
     else:
         print("Не удалось получить кадр")
 camera.release()
+
+def upload_photo():
+    with open("photo.jpg", "rb") as photo:
+        response = httpx.put(
+            f"{IPFS_URL}/files",
+            files={"file": ("photo.jpg", photo, "image/jpeg")}
+        )
+
+    response.raise_for_status()
+
+    cid = response.json()["cid"]
+    print("Фотография загружена в IPFS!")
+    print("CID:", cid)
+upload_photo()
