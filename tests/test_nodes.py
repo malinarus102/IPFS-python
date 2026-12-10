@@ -11,8 +11,8 @@ def test1(tmp_path, monkeypatch):
     node2 = TestClient(app)
     monkeypatch.setattr(storage, "DATA", node1_data)
 
-    upload_response = node1.post(
-        "/upload",
+    upload_response = node1.put(
+        "/files",
         files={"file": ("test.txt", b"Hello world", "text/plain")}
     )
     assert upload_response.status_code == 200
@@ -31,7 +31,7 @@ def test1(tmp_path, monkeypatch):
             storage.DATA = old_data
 
     monkeypatch.setattr(service.httpx, "get", request_node1)
-    download_response = node2.get(f"/download/{cid}")
+    download_response = node2.get(f"/files/{cid}")
 
     assert download_response.status_code == 200
     assert download_response.content == b"Hello world"
@@ -45,7 +45,7 @@ def test1(tmp_path, monkeypatch):
         assert (node2_data / "blocks" / block_cid).exists()
 
     monkeypatch.setattr(service, "PEER_URL", None)
-    offline_response = node2.get(f"/download/{cid}")
+    offline_response = node2.get(f"/files/{cid}")
 
     assert offline_response.status_code == 200
     assert offline_response.content == b"Hello world"
@@ -74,8 +74,8 @@ def test2(tmp_path, monkeypatch):
         finally:
             storage.DATA = old_data
     monkeypatch.setattr(service.httpx, "post", send_to_node2)
-    upload_response = node1.post(
-        "/upload",
+    upload_response = node1.put(
+        "/files",
         files={"file": ("test.txt", b"Hello replication!", "text/plain")}
     )
 
@@ -89,3 +89,16 @@ def test2(tmp_path, monkeypatch):
     for block_cid in manifest["chunk_cid"]:
         block_path = node2_data / "blocks" / block_cid
         assert block_path.exists()
+
+def test3(tmp_path, monkeypatch):
+    monkeypatch.setattr(storage, "DATA", tmp_path)
+
+    cid = "abc123"
+    corrupted_data = b"this is corrupted data"
+
+    response = TestClient(app).post(
+        f"/blocks/{cid}",
+        content=corrupted_data
+    )
+    assert response.status_code == 400
+    assert storage.load("blocks", cid) is None
