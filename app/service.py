@@ -60,16 +60,15 @@ def download_file(manifest_cid, output_path):
 
 def get_manifest(cid):
     manifest = storage.load("manifests", cid)
-    if manifest is not None:
-        return manifest
-    if PEER_URL is None:
-        raise FileNotFoundError("Манифест не найден")
-    response = httpx.get(f"{PEER_URL}/manifests/{cid}")
-    if response.status_code == 404:
-        raise FileNotFoundError("Манифест не найден")
+    if manifest is None:
+        if PEER_URL is None:
+            raise FileNotFoundError("Манифест не найден")
+        response = httpx.get(f"{PEER_URL}/manifests/{cid}")
+        if response.status_code == 404:
+            raise FileNotFoundError("Манифест не найден")
 
-    response.raise_for_status()
-    manifest = response.content
+        response.raise_for_status()
+        manifest = response.content
 
     if core.calculate_cid(manifest) != cid:
         raise ValueError("Манифест повреждён")
