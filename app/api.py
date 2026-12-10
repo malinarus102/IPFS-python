@@ -31,7 +31,7 @@ async def replication_worker():
 def home():
     return {"message": "Mini IPFS is running!"}
 
-@app.post("/upload")
+@app.put("/files")
 async def upload(file: UploadFile = File(...)):
     data = await file.read()
     with tempfile.NamedTemporaryFile(delete=False) as temp:
@@ -42,7 +42,7 @@ async def upload(file: UploadFile = File(...)):
 
     return {"cid": cid}
 
-@app.get("/download/{cid}")
+@app.get("/files/{cid}")
 def download(cid: str):
     try:
         path = Path("temp_file")
