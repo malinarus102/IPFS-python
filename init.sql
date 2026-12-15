@@ -1,0 +1,9 @@
+CREATE TABLE IF NOT EXISTS blocks (
+    cid TEXT PRIMARY KEY,
+    data BYTEA NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS manifests (
+    cid TEXT PRIMARY KEY,
+    data BYTEA NOT NULL
+);

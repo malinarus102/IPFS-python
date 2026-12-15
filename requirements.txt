@@ -4,3 +4,4 @@ httpx
 python-multipart
 pytest
 opencv-python
+psycopg[binary]

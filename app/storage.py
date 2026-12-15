@@ -1,16 +1,31 @@
-from pathlib import Path
 import os
-
-DATA = Path(os.getenv("DATA_DIR", "data"))
+import psycopg
+DATABASE_URL = os.getenv("DATABASE_URL")
 
 def save(kind, cid, data):
-    folder = DATA / kind
-    folder.mkdir(parents=True, exist_ok=True)
-    file = folder / cid
-    file.write_bytes(data)
-
+    if kind not in ("blocks", "manifests"):
+        raise ValueError("Неизвестный тип данных")
+    with psycopg.connect(DATABASE_URL) as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                f"""
+                INSERT INTO {kind} (cid, data)
+                VALUES (%s, %s)
+                ON CONFLICT (cid)
+                DO UPDATE SET data = EXCLUDED.data
+                """,
+                (cid, data)
+            )
 def load(kind, cid):
-    file = DATA / kind / cid
-    if file.exists():
-        return file.read_bytes()
-    return None
+    if kind not in ("blocks", "manifests"):
+        raise ValueError("Неизвестный тип данных")
+    with psycopg.connect(DATABASE_URL) as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                f"SELECT data FROM {kind} WHERE cid = %s",
+                (cid,)
+            )
+            result = cur.fetchone()
+    if result is None:
+        return None
+    return bytes(result[0])
