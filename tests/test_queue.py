@@ -35,16 +35,18 @@ def test_save_load(tmp_path, monkeypatch):
 
 def test_retry_replication(tmp_path, monkeypatch):
     queue_file = tmp_path / "queue.json"
-    data_dir = tmp_path / "data"
-
     monkeypatch.setattr(service, "QUEUE_FILE", queue_file)
-    monkeypatch.setattr(service.storage, "DATA", data_dir)
     monkeypatch.setattr(service, "REPLICA_URL", "http://node2")
 
     block = b"Hello IPFS"
     cid = service.core.calculate_cid(block)
 
-    service.storage.save("blocks", cid, block)
+    fake_data = {"blocks": {cid: block}, "manifests": {}}
+    monkeypatch.setattr(
+        service.storage,
+        "load",
+        lambda kind, cid: fake_data[kind].get(cid)
+    )
     service.save_queue([
         {"kind": "blocks", "cid": cid}
     ])
@@ -56,24 +58,24 @@ def test_retry_replication(tmp_path, monkeypatch):
         assert url == f"http://node2/blocks/{cid}"
         assert content == block
         return FakeResponse()
-
     monkeypatch.setattr(service.httpx, "post", fake_post)
     service.retry_replication()
     assert service.load_queue() == []
 
 def test_retry_replication_fail(tmp_path, monkeypatch):
     queue_file = tmp_path / "queue.json"
-    data_dir = tmp_path / "data"
-
     monkeypatch.setattr(service, "QUEUE_FILE", queue_file)
-    monkeypatch.setattr(service.storage, "DATA", data_dir)
     monkeypatch.setattr(service, "REPLICA_URL", "http://node2")
 
     block = b"Hello IPFS"
     cid = service.core.calculate_cid(block)
 
-    service.storage.save("blocks", cid, block)
-
+    fake_data = {"blocks": {cid: block}, "manifests": {}}
+    monkeypatch.setattr(
+        service.storage,
+        "load",
+        lambda kind, cid: fake_data[kind].get(cid)
+    )
     task = {"kind": "blocks", "cid": cid}
     service.save_queue([task])
 

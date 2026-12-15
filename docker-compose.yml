@@ -2,6 +2,8 @@ services:
   postgres-node-1:
     image: postgres:16
     container_name: postgres-node-1
+    ports:
+      - "5432:5432"
     environment:
       POSTGRES_DB: ipfs_db
       POSTGRES_USER: ipfs
@@ -10,7 +12,7 @@ services:
       - postgres_node1_data:/var/lib/postgresql/data
       - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U ipfs -d ipfs_db" ]
+      test: ["CMD-SHELL", "pg_isready -U ipfs -d ipfs_db"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -25,7 +27,7 @@ services:
       - postgres_node2_data:/var/lib/postgresql/data
       - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U ipfs -d ipfs_db" ]
+      test: ["CMD-SHELL", "pg_isready -U ipfs -d ipfs_db"]
       interval: 5s
       timeout: 5s
       retries: 5
