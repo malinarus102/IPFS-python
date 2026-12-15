@@ -1,7 +1,9 @@
 import os
 import psycopg
-DATABASE_URL = os.getenv("DATABASE_URL")
-
+DATABASE_URL = os.getenv(
+    "DATABASE_URL",
+    "postgresql://ipfs:ipfs_password@localhost:5432/ipfs_db"
+)
 def save(kind, cid, data):
     if kind not in ("blocks", "manifests"):
         raise ValueError("Неизвестный тип данных")
