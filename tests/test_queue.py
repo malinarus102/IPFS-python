@@ -36,7 +36,7 @@ def test_save_load(tmp_path, monkeypatch):
 def test_retry_replication(tmp_path, monkeypatch):
     queue_file = tmp_path / "queue.json"
     monkeypatch.setattr(service, "QUEUE_FILE", queue_file)
-    monkeypatch.setattr(service, "REPLICA_URL", "http://node2")
+    monkeypatch.setattr(service, "IPFS_PEER", "http://node2")
 
     block = b"Hello IPFS"
     cid = service.core.calculate_cid(block)
@@ -65,7 +65,7 @@ def test_retry_replication(tmp_path, monkeypatch):
 def test_retry_replication_fail(tmp_path, monkeypatch):
     queue_file = tmp_path / "queue.json"
     monkeypatch.setattr(service, "QUEUE_FILE", queue_file)
-    monkeypatch.setattr(service, "REPLICA_URL", "http://node2")
+    monkeypatch.setattr(service, "IPFS_PEER", "http://node2")
 
     block = b"Hello IPFS"
     cid = service.core.calculate_cid(block)

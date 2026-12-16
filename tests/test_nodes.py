@@ -64,7 +64,7 @@ def test2(monkeypatch):
 
     current_data["value"] = node1_data
     monkeypatch.setattr(
-        service, "REPLICA_URL", "http://node2", raising=False
+        service, "IPFS_PEER", "http://node2", raising=False
     )
     def send_to_node2(url, *args, **kwargs):
         old_data = current_data["value"]

@@ -5,7 +5,6 @@ import httpx
 import os
 
 IPFS_PEER = os.getenv("IPFS_PEER")
-REPLICA_URL = os.getenv("REPLICA_URL")
 QUEUE_FILE = Path("replication_queue.json")
 
 def load_queue():
@@ -96,11 +95,11 @@ def get_block(cid):
     return block
 
 def replicate_block(cid, block):
-    if REPLICA_URL is None:
+    if IPFS_PEER is None:
         return
     try:
         response = httpx.post(
-            f"{REPLICA_URL}/blocks/{cid}",
+            f"{IPFS_PEER}/blocks/{cid}",
             content=block
         )
         response.raise_for_status()
@@ -109,11 +108,11 @@ def replicate_block(cid, block):
         add_to_queue("blocks", cid)
 
 def replicate_manifest(cid, manifest):
-    if REPLICA_URL is None:
+    if IPFS_PEER is None:
         return
     try:
         response = httpx.post(
-            f"{REPLICA_URL}/manifests/{cid}",
+            f"{IPFS_PEER}/manifests/{cid}",
             content=manifest
         )
         response.raise_for_status()
@@ -133,7 +132,7 @@ def retry_replication():
             continue
         try:
             response = httpx.post(
-                f"{REPLICA_URL}/{kind}/{cid}",
+                f"{IPFS_PEER}/{kind}/{cid}",
                 content=data
             )
             response.raise_for_status()

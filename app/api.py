@@ -23,7 +23,7 @@ app = FastAPI(lifespan=lifespan)
 replication_task = None
 async def replication_worker():
     while True:
-        if service.REPLICA_URL:
+        if service.IPFS_PEER:
             await asyncio.to_thread(retry_replication)
         await asyncio.sleep(30)
 
@@ -107,10 +107,10 @@ async def receive_manifest(cid: str, request: Request):
 
 @app.post("/retry-replication")
 def retry():
-    if not service.REPLICA_URL:
+    if not service.IPFS_PEER:
         raise HTTPException(
             status_code=400,
-            detail="Адрес второй ноды не настроен"
+            detail="Адрес напарника не настроен (IPFS_PEER)"
         )
     retry_replication()
     return {"message": "Повторная репликация завершена"}
